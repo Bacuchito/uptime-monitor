@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Uptime &amp; Service Monitor</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div>
+            <h1>Uptime &amp; Service Monitor</h1>
+            <p class="subtitle">HTTP health probes, latency telemetry &amp; Prometheus <code>/metrics</code></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="/metrics" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+            /metrics
+          </a>
+          <button type="button" id="runAllBtn" class="btn btn-secondary">
+            Run All Checks
+          </button>
+          <button type="button" id="openAddBtn" class="btn btn-primary">
+            + Add Target
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="summaryBanner" class="summary-banner" aria-live="polite">
+        <div class="summary-main">
+          <span id="overallPill" class="status-pill status-unknown">CHECKING</span>
+          <div>
+            <h2 id="overallHeading">Loading monitored services…</h2>
+            <p id="overallMeta" class="muted">Fetching latest probes from API</p>
+          </div>
+        </div>
+        <div class="summary-kpis">
+          <div class="kpi">
+            <span class="kpi-label">Targets Up</span>
+            <strong id="kpiTargetsUp">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Avg Latency</span>
+            <strong id="kpiAvgLatency">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Last Refresh</span>
+            <strong id="kpiRefreshed">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Monitored endpoints">
+        <div id="targetsGrid" class="targets-grid"></div>
+        <p id="emptyState" class="empty-state" hidden>
+          No targets configured yet. Click <strong>+ Add Target</strong> to monitor an HTTP endpoint.
+        </p>
+      </section>
+    </main>
+
+    <dialog id="addTargetDialog" closedby="any" aria-labelledby="dialogTitle">
+      <div class="dialog-header">
+        <h2 id="dialogTitle">Add Monitored Endpoint</h2>
+        <button type="button" id="closeDialogBtn" class="icon-close" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <form id="addTargetForm" novalidate>
+        <div class="field">
+          <label for="targetName">Service Name</label>
+          <span id="nameHint" class="hint">Short label shown on the status board</span>
+          <input
+            id="targetName"
+            name="name"
+            type="text"
+            required
+            maxlength="100"
+            placeholder="Portfolio API"
+            aria-describedby="nameHint"
+            data-error="nameError"
+          />
+          <div id="nameError" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Enter a service name (1–100 characters).
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="targetUrl">Endpoint URL</label>
+          <span id="urlHint" class="hint">Format: https://example.com/health</span>
+          <input
+            id="targetUrl"
+            name="url"
+            type="url"
+            required
+            maxlength="500"
+            placeholder="https://bacuchito.github.io/"
+            aria-describedby="urlHint"
+            data-error="urlError"
+          />
+          <div id="urlError" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Enter a valid http:// or https:// URL.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="expectedStatus">Expected HTTP Status</label>
+          <span id="statusHint" class="hint">Between 100 and 599 (usually 200)</span>
+          <input
+            id="expectedStatus"
+            name="expected_status"
+            type="number"
+            required
+            min="100"
+            max="599"
+            value="200"
+            aria-describedby="statusHint"
+            data-error="statusError"
+          />
+          <div id="statusError" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Status code must be between 100 and 599.
+          </div>
+        </div>
+
+        <p id="formServerError" class="server-error" role="alert" hidden></p>
+
+        <div class="dialog-actions">
+          <button type="button" id="cancelDialogBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="submitTargetBtn" class="btn btn-primary">Save &amp; Probe</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
